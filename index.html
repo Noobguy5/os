@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    HER PRIVATE OS
+    Single-file HTML, CSS & JS
+    - Dark, minimal OS aesthetic with gold accent
+    - Glassmorphism windows & dock
+    - Messages, Photos, Calendar, Player, Notes (Final Letter)
+    - Fully responsive, tablet-first
+    - All copy & labels are easy to edit
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HER PRIVATE OS</title>
+
+  <!-- Google Fonts: clean sans + elegant serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-main: #050608;
+      --bg-elevated: rgba(15, 16, 20, 0.85);
+      --glass: rgba(18, 18, 24, 0.65);
+      --glass-strong: rgba(18, 18, 24, 0.9);
+      --accent-gold: #f4c76c;
+      --accent-gold-soft: rgba(244, 199, 108, 0.6);
+      --accent-soft: rgba(244, 199, 108, 0.18);
+      --text-main: #f5f5f7;
+      --text-soft: #a0a3b5;
+      --text-muted: #6f7283;
+      --error: #ff6b81;
+      --success: #58e6c2;
+      --shadow-long: 0 28px 60px rgba(0, 0, 0, 0.85);
+      --radius-large: 24px;
+      --radius-medium: 18px;
+      --radius-small: 12px;
+      --blur-strong: 24px;
+      --blur-medium: 18px;
+      --blur-light: 10px;
+      --transition-fast: 0.18s cubic-bezier(0.25, 0.1, 0.25, 1);
+      --transition-normal: 0.26s cubic-bezier(0.22, 0.61, 0.36, 1);
+      --transition-slow: 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Manrope", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #191b24 0, #050608 46%, #000 100%);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+    }
+
+    /* Subtle noise overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -40px;
+      pointer-events: none;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 3px 3px;
+      mix-blend-mode: soft-light;
+      opacity: 0.15;
+      z-index: 0;
+    }
+
+    /* Ambient gradient glow */
+    .ambient-glow {
+      position: fixed;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(244, 199, 108, 0.1), transparent 55%),
+        radial-gradient(circle at 80% 100%, rgba(120, 85, 255, 0.16), transparent 55%);
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      color: var(--text-main);
+    }
+
+    /* Shared UI helpers */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(var(--blur-strong));
+      -webkit-backdrop-filter: blur(var(--blur-strong));
+      border-radius: var(--radius-large);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.02),
+        0 18px 45px rgba(0, 0, 0, 0.7);
+    }
+
+    .glass-soft {
+      background: var(--glass-strong);
+      backdrop-filter: blur(var(--blur-medium));
+      -webkit-backdrop-filter: blur(var(--blur-medium));
+      border-radius: var(--radius-medium);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-long);
+    }
+
+    .gold-chip {
+      border-radius: 999px;
+      border: 1px solid var(--accent-gold-soft);
+      background: linear-gradient(
+        135deg,
+        rgba(244, 199, 108, 0.14),
+        rgba(244, 199, 108, 0.02)
+      );
+      color: var(--accent-gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .tag-pill {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 10px;
+      font-size: 10px;
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 13px 26px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        color var(--transition-fast);
+      background: radial-gradient(circle at 0 0, rgba(255,255,255,0.25), transparent 64%),
+        linear-gradient(135deg, var(--accent-gold), #f0a14b);
+      color: #111;
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn span.icon {
+      font-size: 16px;
+      transform: translateY(1px);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(0, 0, 0, 0.7);
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(0, 0, 0, 0.7);
+    }
+
+    .btn-outline {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 11px 22px;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: rgba(13, 13, 18, 0.8);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: background var(--transition-fast),
+        border-color var(--transition-fast),
+        transform var(--transition-fast),
+        color var(--transition-fast);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    /* Boot Screen */
+    .boot-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(244, 199, 108, 0.22), transparent 52%),
+        radial-gradient(circle at 90% 120%, rgba(91, 111, 255, 0.3), transparent 52%),
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.2), transparent 64%),
+        #02030a;
+      z-index: 10;
+      transition: opacity var(--transition-slow), transform var(--transition-slow);
+    }
+
+    .boot-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-16px) scale(1.02);
+    }
+
+    .boot-inner {
+      max-width: 480px;
+      width: min(90vw, 480px);
+      padding: 28px 26px 24px;
+      border-radius: 28px;
+      background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.06), transparent 52%),
+        rgba(4, 4, 10, 0.92);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.95),
+        0 0 0 1px rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boot-inner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 0 100%,
+        rgba(244, 199, 108, 0.18),
+        transparent 56%
+      );
+      opacity: 0.8;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    .boot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .boot-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: conic-gradient(
+        from 180deg,
+        rgba(244, 199, 108, 0.15),
+        rgba(244, 199, 108, 0.8),
+        rgba(244, 199, 108, 0.15)
+      );
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(0, 0, 0, 0.7);
+    }
+
+    .boot-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: radial-gradient(circle at 0 0, #fff, #ddd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Playfair Display", "Times New Roman", serif;
+      font-weight: 600;
+      font-size: 17px;
+      color: #111;
+    }
+
+    .boot-header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .boot-title {
+      margin-top: 6px;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .boot-title h1 {
+      margin: 0;
+      font-family: "Playfair Display", "Times New Roman", serif;
+      font-size: 26px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .boot-title p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+
+    .boot-login-card {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      padding: 16px 16px 14px;
+      background: rgba(4, 4, 10, 0.64);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(0, 0, 0, 0.55);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .boot-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 19px;
+      background: linear-gradient(135deg, #1b1c24, #303345);
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .boot-avatar span {
+      font-size: 24px;
+    }
+
+    .boot-user {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .boot-user-name {
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .boot-user-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .boot-actions {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+
+    .boot-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .boot-micro {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      color: var(--text-muted);
+      max-height: 80px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .boot-log-line {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+      opacity: 0;
+      transform: translateY(4px);
+      animation: bootLogFade 0.5s forwards;
+    }
+
+    .boot-log-line span.label {
+      color: var(--accent-gold-soft);
+      font-family: "Playfair Display", "Times New Roman", serif;
+      font-size: 10px;
+    }
+
+    @keyframes bootLogFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .boot-progress {
+      margin-top: 16px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .boot-progress-inner {
+      height: 100%;
+      width: 12%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-gold), #ffffff);
+      box-shadow: 0 0 12px rgba(244, 199, 108, 0.6);
+      transform-origin: left;
+      animation: bootProgressLoop 3.2s ease-in-out infinite;
+    }
+
+    @keyframes bootProgressLoop {
+      0% {
+        width: 0%;
+        transform: translateX(-5%);
+      }
+      45% {
+        width: 72%;
+        transform: translateX(6%);
+      }
+      70% {
+        width: 94%;
+        transform: translateX(0);
+      }
+      100% {
+        width: 100%;
+        transform: translateX(100%);
+      }
+    }
+
+    .boot-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Desktop layout */
+    .desktop {
+      position: absolute;
+      inset: 0;
+      padding: 22px 18px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--transition-slow), transform var(--transition-slow);
+    }
+
+    .desktop.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 10px;
+      pointer-events: none;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .top-bar-left,
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+    }
+
+    .dot.red {
+      background: #ff5f57;
+    }
+
+    .dot.amber {
+      background: #febc2e;
+    }
+
+    .dot.green {
+      background: #28c840;
+    }
+
+    .status-pill {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 5, 10, 0.82);
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .status-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px rgba(244, 199, 108, 0.9);
+    }
+
+    /* Widget top-right */
+    .desktop-widget {
+      position: absolute;
+      top: 44px;
+      right: 18px;
+      width: min(320px, 62vw);
+      padding: 14px 16px 14px;
+      border-radius: 20px;
+      background: radial-gradient(circle at top right, rgba(244, 199, 108, 0.16), transparent 70%),
+        rgba(7, 7, 11, 0.95);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .desktop-widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .desktop-widget-title {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .desktop-widget-body {
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+
+    /* Desktop center content */
+    .desktop-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .desktop-grid {
+      width: min(620px, 100%);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 120px;
+      gap: 18px;
+      padding-inline: 10px;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 720px) {
+      .desktop-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 96px;
+        gap: 14px;
+        padding-inline: 0;
+      }
+      .desktop-widget {
+        top: auto;
+        bottom: 112px;
+        right: 18px;
+        width: calc(100% - 36px);
+      }
+    }
+
+    .app-icon {
+      position: relative;
+      border-radius: 26px;
+      background: radial-gradient(circle at 18% 0, rgba(255, 255, 255, 0.16), transparent 55%),
+        rgba(9, 9, 16, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast),
+        background var(--transition-fast);
+      overflow: hidden;
+    }
+
+    .app-icon::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(244, 199, 108, 0.24),
+        transparent 40%,
+        rgba(244, 199, 108, 0.32),
+        transparent 70%,
+        rgba(255, 255, 255, 0.18)
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0;
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .app-icon-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-icon-symbol {
+      width: 38px;
+      height: 38px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.8), rgba(244, 199, 108, 0.5));
+      color: #111;
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(0, 0, 0, 0.6);
+    }
+
+    .app-icon-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .app-icon-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .app-icon:hover {
+      transform: translateY(-6px) scale(1.03);
+      border-color: rgba(244, 199, 108, 0.75);
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 1),
+        0 0 0 1px rgba(244, 199, 108, 0.7);
+      background: radial-gradient(circle at 18% 0, rgba(255, 255, 255, 0.22), transparent 55%),
+        rgba(10, 10, 20, 0.96);
+    }
+
+    .app-icon:hover::before {
+      opacity: 1;
+      transform: translate3d(-3px, -3px, 0);
+    }
+
+    .app-icon.active {
+      border-color: rgba(244, 199, 108, 0.9);
+      box-shadow:
+        0 26px 58px rgba(0, 0, 0, 1),
+        0 0 0 1px rgba(244, 199, 108, 0.9);
+      background: radial-gradient(circle at 18% 0, rgba(255, 255, 255, 0.26), transparent 55%),
+        rgba(9, 9, 16, 0.98);
+    }
+
+    /* Dock */
+    .dock {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 14px;
+      width: min(520px, 88vw);
+      padding: 10px 16px;
+      border-radius: 22px;
+      background: rgba(5, 5, 10, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      box-shadow:
+        0 12px 34px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      pointer-events: auto;
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dock-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-soft);
+    }
+
+    .dock-icon span {
+      font-size: 18px;
+    }
+
+    .dock-icon::after {
+      content: "";
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: transparent;
+      transition: background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .dock-icon:hover {
+      transform: translateY(-3px) scale(1.05);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(244, 199, 108, 0.6);
+      color: var(--accent-gold);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.95);
+    }
+
+    .dock-icon.active {
+      border-color: rgba(244, 199, 108, 0.9);
+      color: var(--accent-gold);
+    }
+
+    .dock-icon.active::after {
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px rgba(244, 199, 108, 0.9);
+    }
+
+    .dock-meta {
+      font-size: 10px;
+      color: var(--text-soft);
+    }
+
+    /* App windows container */
+    .windows-layer {
+      position: absolute;
+      inset: 0;
+      padding: 70px 18px 120px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 720px) {
+      .windows-layer {
+        padding: 72px 12px 128px;
+      }
+    }
+
+    .window {
+      pointer-events: auto;
+      width: min(720px, 100%);
+      max-height: min(520px, 68vh);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: 50% 55%;
+      opacity: 0;
+      transform: translateY(24px) scale(0.96);
+      transition: opacity var(--transition-normal), transform var(--transition-normal);
+    }
+
+    .window.active {
+      display: flex;
+    }
+
+    .window.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .window-header {
+      padding: 10px 16px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.02), transparent);
+    }
+
+    .window-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .window-title {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .window-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .window-body {
+      padding: 16px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .window-body-scroll {
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    }
+
+    .window-body-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .window-body-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .window-body-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+
+    .window-footer {
+      padding: 12px 18px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
+    }
+
+    .btn-close-window {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(20, 20, 26, 0.95);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition-fast),
+        transform var(--transition-fast),
+        border-color var(--transition-fast);
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .btn-close-window:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+
+    /* Messages app */
+    .window-messages {
+      background: radial-gradient(circle at top left, rgba(244, 199, 108, 0.1), transparent 60%),
+        var(--glass-strong);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .chat-partner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2f3242, #181a24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .chat-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+    }
+
+    .chat-info span.name {
+      font-weight: 500;
+    }
+
+    .chat-info span.status {
+      color: var(--text-soft);
+    }
+
+    .chat-bubbles {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .bubble-row {
+      display: flex;
+      width: 100%;
+    }
+
+    .bubble-row.me {
+      justify-content: flex-end;
+    }
+
+    .bubble-row.her {
+      justify-content: flex-start;
+    }
+
+    .chat-bubble {
+      max-width: min(70%, 380px);
+      padding: 10px 12px;
+      border-radius: 14px 14px 14px 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    .bubble-row.me .chat-bubble {
+      border-radius: 14px 14px 4px 14px;
+      background: linear-gradient(135deg, var(--accent-gold), #f0a14b);
+      color: #141414;
+    }
+
+    .chat-bubble-meta {
+      margin-top: 4px;
+      font-size: 10px;
+      text-align: right;
+      opacity: 0.6;
+    }
+
+    .chat-bubble.visible {
+      animation: bubbleIn 0.28s ease-out forwards;
+    }
+
+    @keyframes bubbleIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .chat-input-row {
+      margin-top: 16px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(15, 15, 20, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chat-input-faux {
+      flex: 1;
+    }
+
+    .chat-input-send {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(244, 199, 108, 0.08);
+      border: 1px solid rgba(244, 199, 108, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--accent-gold);
+    }
+
+    /* Photos app */
+    .window-photos {
+      background: radial-gradient(circle at top right, rgba(244, 199, 108, 0.12), transparent 55%),
+        var(--glass-strong);
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .photos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(145deg, #272938, #151621);
+      box-shadow:
+        0 18px 32px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(0, 0, 0, 0.7);
+      transform-origin: center center;
+      transition: transform var(--transition-normal),
+        box-shadow var(--transition-normal),
+        filter var(--transition-normal),
+        border-color var(--transition-normal);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .photo-thumb {
+      width: 100%;
+      padding-bottom: 100%;
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.05) contrast(1.04);
+      transition: transform var(--transition-normal), filter var(--transition-normal);
+    }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 35%);
+      display: flex;
+      align-items: flex-end;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.86);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+
+    .photo-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow:
+        0 28px 50px rgba(0, 0, 0, 1),
+        0 0 0 1px rgba(244, 199, 108, 0.7);
+      filter: brightness(1.04);
+      border-color: rgba(244, 199, 108, 0.85);
+    }
+
+    .photo-card:hover .photo-thumb {
+      transform: scale(1.05);
+      filter: saturate(1.12) contrast(1.08);
+    }
+
+    .photo-card:hover .photo-overlay {
+      opacity: 1;
+    }
+
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(244, 199, 108, 0.14), rgba(0, 0, 0, 0.94));
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .photo-lightbox.visible {
+      display: flex;
+    }
+
+    .photo-lightbox-inner {
+      width: min(720px, 90vw);
+      max-height: 80vh;
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(7, 7, 10, 0.98);
+      box-shadow:
+        0 40px 90px rgba(0, 0, 0, 1),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-lightbox-image {
+      flex: 1;
+      background-size: cover;
+      background-position: center;
+      min-height: 260px;
+    }
+
+    .photo-lightbox-caption {
+      padding: 14px 18px 16px;
+      font-size: 13px;
+      color: var(--text-main);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .photo-lightbox-caption p {
+      margin: 0;
+      line-height: 1.6;
+      color: var(--text-soft);
+    }
+
+    /* Calendar app */
+    .window-calendar {
+      background: radial-gradient(circle at 10% 0, rgba(244, 199, 108, 0.14), transparent 60%),
+        var(--glass-strong);
+    }
+
+    .calendar-timeline {
+      position: relative;
+      margin-top: 6px;
+      padding: 10px 4px 6px;
+    }
+
+    .calendar-line {
+      position: absolute;
+      left: 12px;
+      top: 0;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(244, 199, 108, 0.6), transparent);
+      border-radius: 999px;
+    }
+
+    .calendar-events {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .calendar-event {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 14px;
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .calendar-event:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateX(4px);
+    }
+
+    .calendar-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 0 0, #fff, var(--accent-gold));
+      box-shadow:
+        0 0 0 4px rgba(244, 199, 108, 0.28),
+        0 10px 22px rgba(0, 0, 0, 0.9);
+      flex-shrink: 0;
+    }
+
+    .calendar-event-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .calendar-date {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+
+    .calendar-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .calendar-tagline {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .calendar-detail {
+      margin-top: 6px;
+      padding: 8px 10px 10px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .calendar-event.active .calendar-detail {
+      display: block;
+    }
+
+    /* Player app */
+    .window-player {
+      background: radial-gradient(circle at 80% 0, rgba(244, 199, 108, 0.16), transparent 60%),
+        var(--glass-strong);
+    }
+
+    .player-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.15fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .player-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .player-main {
+      position: relative;
+      border-radius: 18px;
+      padding: 16px 14px 14px;
+      background: radial-gradient(circle at 0 0, rgba(244, 199, 108, 0.22), rgba(24, 18, 6, 0.96));
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 1),
+        0 0 0 1px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .player-main-art {
+      border-radius: 16px;
+      height: 160px;
+      background:
+        radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.25), transparent 50%),
+        conic-gradient(
+          from 0deg,
+          rgba(244, 199, 108, 0.8),
+          rgba(137, 106, 255, 0.9),
+          rgba(244, 199, 108, 0.9),
+          rgba(255, 255, 255, 0.8)
+        );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.95),
+        0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .player-main-art::before {
+      content: "";
+      position: absolute;
+      width: 210%;
+      height: 210%;
+      background:
+        radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.6), transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(244, 199, 108, 0.7), transparent 55%);
+      mix-blend-mode: soft-light;
+      opacity: 0.42;
+      animation: playerGlow 16s linear infinite;
+    }
+
+    @keyframes playerGlow {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(-6%, -4%, 0) rotate(180deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) rotate(360deg);
+      }
+    }
+
+    .player-main-info {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .player-main-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .player-main-sub {
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.58);
+    }
+
+    .player-progress {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 10px;
+      color: rgba(0, 0, 0, 0.55);
+    }
+
+    .player-progress-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .player-progress-inner {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 40%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fff, var(--accent-gold));
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+      animation: playerProgress 16s linear infinite;
+    }
+
+    @keyframes playerProgress {
+      0% {
+        width: 0%;
+      }
+      50% {
+        width: 78%;
+      }
+      100% {
+        width: 100%;
+      }
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .player-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: #222;
+      box-shadow: 0 10px 16px rgba(0, 0, 0, 0.42);
+      transition: transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .player-btn.primary {
+      width: 38px;
+      height: 38px;
+      background: radial-gradient(circle at 0 0, #fff, var(--accent-gold));
+      border-color: rgba(0, 0, 0, 0.6);
+      font-size: 18px;
+    }
+
+    .player-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5);
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(0, 0, 0, 0.8);
+    }
+
+    .player-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .player-playlist {
+      border-radius: 18px;
+      padding: 10px 10px 8px;
+      background: rgba(9, 9, 14, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        color var(--transition-fast);
+    }
+
+    .track-index {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .track-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .track-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .track-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .track-tag {
+      font-size: 10px;
+      color: var(--accent-gold-soft);
+    }
+
+    .track-row:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 16px rgba(0, 0, 0, 0.8);
+    }
+
+    .track-row.active {
+      background: rgba(244, 199, 108, 0.14);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.9);
+    }
+
+    .track-row.active .track-title {
+      color: var(--accent-gold);
+    }
+
+    /* Notes app */
+    .window-notes {
+      background: radial-gradient(circle at 0 0, rgba(244, 199, 108, 0.14), transparent 60%),
+        var(--glass-strong);
+      font-family: "Playfair Display", "Times New Roman", serif;
+    }
+
+    .notes-header-meta {
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 11px;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+    }
+
+    .notes-document {
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.08), transparent 55%),
+        rgba(6, 6, 10, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 1),
+        0 0 0 1px rgba(0, 0, 0, 0.75);
+      max-height: 340px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .notes-document::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .notes-document::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+
+    .notes-document h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .notes-document h3 {
+      margin: 8px 0 10px;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      font-family: "Manrope", system-ui, sans-serif;
+    }
+
+    .notes-document p {
+      margin: 8px 0;
+      color: var(--text-soft);
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 13px;
+    }
+
+    .notes-signoff {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      color: var(--accent-gold);
+      font-family: "Playfair Display", "Times New Roman", serif;
+    }
+
+    .notes-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: "Manrope", system-ui, sans-serif;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 640px) {
+      .boot-inner {
+        padding: 20px 18px 18px;
+        border-radius: 22px;
+      }
+
+      .boot-title h1 {
+        font-size: 22px;
+      }
+
+      .boot-login-card {
+        grid-template-columns: 1.1fr 2fr;
+      }
+
+      .desktop {
+        padding: 16px 12px 78px;
+      }
+
+      .dock {
+        padding: 9px 12px;
+        border-radius: 20px;
+      }
+
+      .window {
+        max-height: min(530px, 76vh);
+      }
+
+      .window-body {
+        padding: 12px 12px 12px;
+      }
+
+      .window-footer {
+        padding: 10px 12px 12px;
+        font-size: 10px;
+      }
+
+      .desktop-widget {
+        font-size: 12px;
+      }
+    }
+
+    /* Small landscape phones */
+    @media (max-height: 560px) and (orientation: landscape) {
+      .boot-inner {
+        transform: scale(0.9);
+      }
+      .windows-layer {
+        padding-top: 60px;
+        padding-bottom: 90px;
+      }
+      .window {
+        max-height: 80vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <main>
+    <!-- BOOT SCREEN -->
+    <section class="boot-screen" id="bootScreen">
+      <div class="boot-inner">
+        <header class="boot-header">
+          <div class="boot-logo">
+            <div class="boot-logo-inner">OS</div>
+          </div>
+          <div class="boot-header-right">
+            <div>HER PRIVATE OS</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span
+                style="width:6px;height:6px;border-radius:999px;background:var(--accent-gold);box-shadow:0 0 10px rgba(244,199,108,0.9);"
+              ></span>
+              <span>secure session ready</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="boot-title">
+          <div class="gold-chip">
+            <span style="width:6px;height:6px;border-radius:999px;background:var(--accent-gold);box-shadow:0 0 10px rgba(244,199,108,0.9);"></span>
+            FOR HER EYES ONLY
+          </div>
+          <h1>HER PRIVATE OS</h1>
+          <p>
+            A quiet little universe where every pixel, notification, and window is secretly about the two of us.
+          </p>
+        </div>
+
+        <div class="boot-login-card">
+          <div class="boot-avatar">
+            <span>★</span>
+          </div>
+          <div class="boot-user">
+            <span class="boot-user-name">SHE WHO OWNS THIS OS</span>
+            <span class="boot-user-sub">
+              Primary user • Heart-level access granted
+            </span>
+          </div>
+        </div>
+
+        <div class="boot-actions">
+          <div class="boot-meta">
+            <div>Login profile: <strong style="font-weight:500;">Her Private Session</strong></div>
+            <div>Encryption: soft hugs, long calls, shared playlists</div>
+          </div>
+          <button class="btn" id="unlockBtn">
+            <span>Unlock your OS</span>
+            <span class="icon">›</span>
+          </button>
+        </div>
+
+        <div class="boot-micro" id="bootLogs">
+          <!-- system logs injected by JS -->
+        </div>
+
+        <div class="boot-progress">
+          <div class="boot-progress-inner"></div>
+        </div>
+
+        <div class="boot-footer">
+          <span>Build: 01.∞ • Compiled with care</span>
+          <span>Designed by: him, obviously.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESKTOP -->
+    <section class="desktop" id="desktop">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <div class="window-dots">
+            <div class="dot red"></div>
+            <div class="dot amber"></div>
+            <div class="dot green"></div>
+          </div>
+          <span>HER PRIVATE OS</span>
+        </div>
+        <div class="top-bar-right">
+          <div class="status-pill">
+            <div class="status-indicator"></div>
+            <span>Emotional connection: online</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="desktop-widget">
+        <div class="desktop-widget-header">
+          <div>
+            <div class="desktop-widget-title">HER PRIVATE OS</div>
+            <div style="font-size:11px;color:var(--text-soft);margin-top:2px;">
+              Welcome back, love. Your little operating system missed you more than it admits.
+            </div>
+          </div>
+          <div class="tag-pill">SESSION: JUST US</div>
+        </div>
+        <div class="desktop-widget-body">
+          Tap any app below. Each one hides a version of us — the first hello, the loud laugh, the quiet check‑in, the future we’re quietly building.
+        </div>
+      </div>
+
+      <div class="desktop-main">
+        <div class="desktop-grid">
+          <!-- Messages icon -->
+          <div class="app-icon" data-app-target="messages">
+            <div class="app-icon-inner">
+              <div class="app-icon-symbol">💬</div>
+              <div class="app-icon-label">Messages</div>
+              <div class="app-icon-sub">Where the first “hey” lived.</div>
+            </div>
+          </div>
+          <!-- Photos icon -->
+          <div class="app-icon" data-app-target="photos">
+            <div class="app-icon-inner">
+              <div class="app-icon-symbol">📷</div>
+              <div class="app-icon-label">Photos</div>
+              <div class="app-icon-sub">Snapshots of the soft chaos.</div>
+            </div>
+          </div>
+          <!-- Calendar icon -->
+          <div class="app-icon" data-app-target="calendar">
+            <div class="app-icon-inner">
+              <div class="app-icon-symbol">📅</div>
+              <div class="app-icon-label">Calendar</div>
+              <div class="app-icon-sub">Your dates, but upgraded.</div>
+            </div>
+          </div>
+          <!-- Player icon -->
+          <div class="app-icon" data-app-target="player">
+            <div class="app-icon-inner">
+              <div class="app-icon-symbol">🎧</div>
+              <div class="app-icon-label">Player</div>
+              <div class="app-icon-sub">Playlist of our inside jokes.</div>
+            </div>
+          </div>
+          <!-- Notes icon -->
+          <div class="app-icon" data-app-target="notes">
+            <div class="app-icon-inner">
+              <div class="app-icon-symbol">📝</div>
+              <div class="app-icon-label">Final Letter</div>
+              <div class="app-icon-sub">A note this OS was built for.</div>
+            </div>
+          </div>
+          <!-- Spacer cell -->
+          <div style="opacity:0;"></div>
+        </div>
+      </div>
+
+      <!-- Dock -->
+      <div class="dock">
+        <div class="dock-group">
+          <div class="dock-icon" data-app-target="messages" title="Messages">
+            <span>💬</span>
+          </div>
+          <div class="dock-icon" data-app-target="photos" title="Photos">
+            <span>📷</span>
+          </div>
+          <div class="dock-icon" data-app-target="calendar" title="Calendar">
+            <span>📅</span>
+          </div>
+          <div class="dock-icon" data-app-target="player" title="Player">
+            <span>🎧</span>
+          </div>
+          <div class="dock-icon" data-app-target="notes" title="Final Letter">
+            <span>📝</span>
+          </div>
+        </div>
+        <div class="dock-meta">
+          HER PRIVATE OS • Session: still thinking about you.
+        </div>
+      </div>
+    </section>
+
+    <!-- WINDOWS LAYER -->
+    <section class="windows-layer" id="windowsLayer">
+      <!-- Messages window -->
+      <article class="window glass-soft window-messages" id="window-messages">
+        <header class="window-header">
+          <div class="window-header-left">
+            <div class="window-dots">
+              <div class="dot red"></div>
+              <div class="dot amber"></div>
+              <div class="dot green"></div>
+            </div>
+            <div class="window-title">Messages</div>
+          </div>
+          <div class="window-header-right">
+            <span class="tag-pill">THREAD: US</span>
+            <button class="btn-close-window" data-window-close="messages">×</button>
+          </div>
+        </header>
+        <div class="window-body">
+          <div class="chat-header">
+            <div class="chat-partner">
+              <div class="chat-avatar">☺️</div>
+              <div class="chat-info">
+                <span class="name">Her</span>
+                <span class="status">Status: typing feelings slowly</span>
+              </div>
+            </div>
+            <div class="tag-pill">END‑TO‑END EMOTION</div>
+          </div>
+          <div class="window-body-scroll">
+            <div class="chat-bubbles" id="chatBubbles">
+              <div class="bubble-row me">
+                <div class="chat-bubble" data-delay="0">
+                  “Hiii.”
+                  <div class="chat-bubble-meta">First hello • easily my favorite bug in the matrix</div>
+                </div>
+              </div>
+              <div class="bubble-row her">
+                <div class="chat-bubble" data-delay="1">
+                  “Hieee”  
+                  <div class="chat-bubble-meta">You set the terms, I happily complied</div>
+                </div>
+              </div>
+              <div class="bubble-row me">
+                <div class="chat-bubble" data-delay="2">
+                  “Piyush this side remember we met in lunch?.”
+                  <div class="chat-bubble-meta">Sent at 2:17 AM • secretly so nervous</div>
+                </div>
+              </div>
+              <div class="bubble-row her">
+                <div class="chat-bubble" data-delay="3">
+                  “Yess i remember”  
+                  <div class="chat-bubble-meta">Pinned chat status: forever</div>
+                </div>
+              </div>
+              <div class="bubble-row me">
+                <div class="chat-bubble" data-delay="4">
+                  “Why did u run away lol”
+                  <div class="chat-bubble-meta">Feature added: emotional restart on demand</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <div class="chat-input-faux">Message her... (this input is just for show, the real words happen with you)</div>
+            <div class="chat-input-send">➤</div>
+          </div>
+        </div>
+        <footer class="window-footer">
+          <span>All messages auto‑backed up in heart storage.</span>
+          <span>Typing indicator: always.</span>
+        </footer>
+      </article>
+
+      <!-- Photos window -->
+      <article class="window glass-soft window-photos" id="window-photos">
+        <header class="window-header">
+          <div class="window-header-left">
+            <div class="window-dots">
+              <div class="dot red"></div>
+              <div class="dot amber"></div>
+              <div class="dot green"></div>
+            </div>
+            <div class="window-title">Photos</div>
+          </div>
+          <div class="window-header-right">
+            <span class="tag-pill">STREAM: FAVORITES</span>
+            <button class="btn-close-window" data-window-close="photos">×</button>
+          </div>
+        </header>
+        <div class="window-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="font-size:13px;color:var(--text-soft);">
+              A tiny gallery of moments where the world went quiet and you accidentally became the main character.
+            </div>
+            <span class="tag-pill">Click to open</span>
+          </div>
+          <div class="window-body-scroll">
+            <div class="photos-grid" id="photosGrid">
+              <!-- Photo 1 -->
+              <div class="photo-card" data-photo="photo1.jpg" data-caption="The day you laughed so hard your eyes disappeared and I decided, very calmly, that this is my favorite sound on earth.">
+                <div class="photo-thumb" style="background-image:url('photo1.jpg');"></div>
+                <div class="photo-overlay">The laugh I never fully got over.</div>
+              </div>
+              <!-- Photo 2 -->
+              <div class="photo-card" data-photo="photo2.jpg" data-caption="Somewhere between this photo and the next, ‘you and me’ quietly turned into ‘us’ and it felt the most natural thing in the world.">
+                <div class="photo-thumb" style="background-image:url('photo2.jpg');"></div>
+                <div class="photo-overlay">When ‘you + me’ turned into ‘us’.</div>
+              </div>
+              <!-- Photo 3 -->
+              <div class="photo-card" data-photo="photo3.jpg" data-caption="You were tired, slightly annoyed, and still the safest place I knew. This is when I realized ordinary days with you are still my favorite.">
+                <div class="photo-thumb" style="background-image:url('photo3.jpg');"></div>
+                <div class="photo-overlay">The ordinary day that got promoted.</div>
+              </div>
+              <!-- Photo 4 -->
+              <div class="photo-card" data-photo="photo4.jpg" data-caption="Not the best lighting, not the fanciest place — just us, quietly sure that somehow we had arrived exactly where we were meant to be.">
+                <div class="photo-thumb" style="background-image:url('photo4.jpg');"></div>
+                <div class="photo-overlay">The imperfect photo that feels perfect.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="window-footer">
+          <span>Tip: rename photo1–4.jpg with our real pictures.</span>
+          <span>Zoom level: 100% feelings.</span>
+        </footer>
+      </article>
+
+      <!-- Calendar window -->
+      <article class="window glass-soft window-calendar" id="window-calendar">
+        <header class="window-header">
+          <div class="window-header-left">
+            <div class="window-dots">
+              <div class="dot red"></div>
+              <div class="dot amber"></div>
+              <div class="dot green"></div>
+            </div>
+            <div class="window-title">Timeline</div>
+          </div>
+          <div class="window-header-right">
+            <span class="tag-pill">CALENDAR: OUR DATES</span>
+            <button class="btn-close-window" data-window-close="calendar">×</button>
+          </div>
+        </header>
+        <div class="window-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="font-size:13px;color:var(--text-soft);">
+              Some dates live on your calendar. These ones live in my entire life.
+            </div>
+            <span class="tag-pill">Tap to expand</span>
+          </div>
+          <div class="window-body-scroll">
+            <div class="calendar-timeline">
+              <div class="calendar-line"></div>
+              <div class="calendar-events" id="calendarEvents">
+                <!-- Birthday -->
+                <div class="calendar-event" data-event="birthday">
+                  <div class="calendar-dot"></div>
+                  <div class="calendar-event-content">
+                    <div class="calendar-date">17 September</div>
+                    <div class="calendar-title">Her Birthday</div>
+                    <div class="calendar-tagline">The day the OS got its main character.</div>
+                    <div class="calendar-detail">
+                      Every year, the world casually pretends this is just another date.  
+                      Meanwhile I’m over here treating it like a system‑critical celebration patch, because without this day, nothing else in this story compiles.
+                    </div>
+                  </div>
+                </div>
+                <!-- Day we met -->
+                <div class="calendar-event" data-event="met">
+                  <div class="calendar-dot"></div>
+                  <div class="calendar-event-content">
+                    <div class="calendar-date">15 December</div>
+                    <div class="calendar-title">The Day We Met</div>
+                    <div class="calendar-tagline">Official release of version: Us 1.0</div>
+                    <div class="calendar-detail">
+                      It didn’t feel dramatic in the moment — no soundtrack, no slow‑motion.  
+                      Just you, a sentence, a look, and this quiet click in my chest that said, “Remember this. You’ll want to replay it later.”
+                    </div>
+                  </div>
+                </div>
+                <!-- Relationship -->
+                <div class="calendar-event" data-event="relationship">
+                  <div class="calendar-dot"></div>
+                  <div class="calendar-event-content">
+                    <div class="calendar-date">14 February</div>
+                    <div class="calendar-title">Our Relationship</div>
+                    <div class="calendar-tagline">Launch day of the softest upgrade.</div>
+                    <div class="calendar-detail">
+                      No fireworks, just the safest yes I’ve ever heard.  
+                      Since then, every random Tuesday, every sleepy call, every shared silence has quietly confirmed that I chose right and I’d choose you again.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="window-footer">
+          <span>All milestones synced to indefinite future.</span>
+          <span>Next reminder: keep showing up for her.</span>
+        </footer>
+      </article>
+
+      <!-- Player window -->
+      <article class="window glass-soft window-player" id="window-player">
+        <header class="window-header">
+          <div class="window-header-left">
+            <div class="window-dots">
+              <div class="dot red"></div>
+              <div class="dot amber"></div>
+              <div class="dot green"></div>
+            </div>
+            <div class="window-title">Memory Player</div>
+          </div>
+          <div class="window-header-right">
+            <span class="tag-pill">PLAYLIST: HER</span>
+            <button class="btn-close-window" data-window-close="player">×</button>
+          </div>
+        </header>
+        <div class="window-body">
+          <div class="player-layout">
+            <div class="player-main">
+              <div class="player-main-art"></div>
+              <div class="player-main-info">
+                <div class="player-main-title" id="playerMainTitle">
+                  Track 01 • The First Laugh
+                </div>
+                <div class="player-main-sub" id="playerMainSub">
+                  You laughed, tried to hide it, failed miserably, and I filed the sound under “things I never want to forget.”
+                </div>
+                <div class="player-progress">
+                  <div class="player-progress-bar">
+                    <div class="player-progress-inner"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;">
+                    <span>00:00</span>
+                    <span>Always</span>
+                  </div>
+                </div>
+                <div class="player-controls">
+                  <button class="player-btn" aria-label="Previous track">⏮</button>
+                  <button class="player-btn primary" id="playerPlayPause" aria-label="Play or pause">⏯</button>
+                  <button class="player-btn" aria-label="Next track">⏭</button>
+                </div>
+              </div>
+            </div>
+            <div class="player-playlist" id="playerPlaylist">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+                <span style="font-size:11px;color:var(--text-soft);">Click a track to change the memory.</span>
+                <span class="tag-pill">SHUFFLE: FATE</span>
+              </div>
+              <!-- Tracks -->
+              <div class="track-row active" data-title="Track 01 • The First Laugh"
+                   data-desc="You laughed, tried to hide it, failed miserably, and I filed the sound under “things I never want to forget.”">
+                <div class="track-index">01</div>
+                <div class="track-main">
+                  <span class="track-title">The First Laugh</span>
+                  <span class="track-sub">Where I pretended not to stare.</span>
+                </div>
+                <div class="track-tag">3:19</div>
+              </div>
+
+              <div class="track-row" data-title="Track 02 • The Late‑Night Call"
+                   data-desc="You were tired, a little overwhelmed, and still stayed on the call until my voice sounded less heavy. I hung up feeling lighter, and so stupidly grateful.">
+                <div class="track-index">02</div>
+                <div class="track-main">
+                  <span class="track-title">The Late‑Night Call</span>
+                  <span class="track-sub">You: “Sleep.” Me: “One more story?”</span>
+                </div>
+                <div class="track-tag">4:02</div>
+              </div>
+
+              <div class="track-row" data-title="Track 03 • The Shared Silence"
+                   data-desc="No background music, no constant talking — just us existing on a call, both busy, both oddly at peace just knowing the other one was there.">
+                <div class="track-index">03</div>
+                <div class="track-main">
+                  <span class="track-title">The Shared Silence</span>
+                  <span class="track-sub">Quiet, but never empty.</span>
+                </div>
+                <div class="track-tag">2:58</div>
+              </div>
+
+              <div class="track-row" data-title="Track 04 • The Inside Joke"
+                   data-desc="That ridiculous inside joke no one else would understand. We still say it at the worst possible moments and then try — and fail — to look serious.">
+                <div class="track-index">04</div>
+                <div class="track-main">
+                  <span class="track-title">The Inside Joke</span>
+                  <span class="track-sub">Instant happiness trigger phrase.</span>
+                </div>
+                <div class="track-tag">3:47</div>
+              </div>
+
+              <div class="track-row" data-title="Track 05 • The ‘Are You Home?’ Text"
+                   data-desc="That tiny message that really meant: “Are you safe? Are you okay? Can I breathe easier now?” You probably read it as casual. It never was.">
+                <div class="track-index">05</div>
+                <div class="track-main">
+                  <span class="track-title">The ‘Are You Home?’ Text</span>
+                  <span class="track-sub">Disguised as small talk.</span>
+                </div>
+                <div class="track-tag">3:05</div>
+              </div>
+
+              <div class="track-row" data-title="Track 06 • The Future Playlist"
+                   data-desc="All the trips, slow mornings, and random mid‑week dates we haven’t lived yet — already bookmarked in my head, waiting patiently for us to press play.">
+                <div class="track-index">06</div>
+                <div class="track-main">
+                  <span class="track-title">The Future Playlist</span>
+                  <span class="track-sub">Yet to be released, already my favorite.</span>
+                </div>
+                <div class="track-tag">∞</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="window-footer">
+          <span>Now playing: whatever moment you tap.</span>
+          <span>Repeat mode: you + me.</span>
+        </footer>
+      </article>
+
+      <!-- Notes / Final Letter window -->
+      <article class="window glass-soft window-notes" id="window-notes">
+        <header class="window-header">
+          <div class="window-header-left">
+            <div class="window-dots">
+              <div class="dot red"></div>
+              <div class="dot amber"></div>
+              <div class="dot green"></div>
+            </div>
+            <div class="window-title">Final Letter</div>
+          </div>
+          <div class="window-header-right">
+            <div class="notes-header-meta">
+              <span>Document • Private note</span>
+              <span>Last saved at the exact moment I realized I never want to do life without you.</span>
+            </div>
+            <button class="btn-close-window" data-window-close="notes">×</button>
+          </div>
+        </header>
+        <div class="window-body">
+          <div class="notes-document">
+            <h2>HER PRIVATE OS</h2>
+            <h3>final letter · from me to you</h3>
+
+            <p>
+              If this were a real operating system, it would probably be judged on speed, security, and performance.  
+              But this one was built for something softer: to hold a tiny archive of us in a way a normal screen never could.
+            </p>
+
+            <p>
+              I think about how many versions of me you’ve met — the joking, confident one; the tired, quiet one;
+              the slightly lost, figuring‑it‑out one — and how you’ve somehow made space for all of them without asking any of them to be less.
+            </p>
+
+            <p>
+              You have this calm way of being here that makes ordinary days feel like they belong to some bigger story.  
+              We don’t need grand speeches or perfect lines; half the time it’s just shared memes, synced silences, or
+              the way your “reached home?” text makes my shoulders drop an inch.
+            </p>
+
+            <p>
+              I love that we can laugh like children one minute and talk about real fears the next, without it ever feeling like a contradiction.  
+              You’re my safest joke and my most serious person at the same time — and I don’t know how you manage that, but I’m so grateful you do.
+            </p>
+
+            <p>
+              This OS is just a small, nerdy love letter disguised as an interface.  
+              Behind every fake app and little animation is one true thing: you matter to me in a way that doesn’t have an off switch.
+            </p>
+
+            <p>
+              I can’t promise perfect code or a bug‑free life.  
+              But I can promise this: I’ll keep showing up, learning you, listening to you, and choosing you, quietly and loudly, in big moments and in tiny, forgettable ones.
+            </p>
+
+            <div class="notes-signoff">
+              <span>With all the care this OS was built with,</span>
+              <span>— your personal developer / disaster / biggest fan</span>
+            </div>
+          </div>
+        </div>
+        <footer class="window-footer notes-footer">
+          <button class="btn-outline" id="sleepOsBtn">
+            <span>Sleep OS</span>
+            <span style="font-size:14px;">⏾</span>
+          </button>
+          <span style="font-size:11px;color:var(--text-muted);">
+            Closing this window doesn’t close the feeling, just the interface.
+          </span>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+  <!-- Photo lightbox overlay -->
+  <div class="photo-lightbox" id="photoLightbox">
+    <div class="photo-lightbox-inner">
+      <div class="photo-lightbox-image" id="photoLightboxImage"></div>
+      <div class="photo-lightbox-caption">
+        <p id="photoLightboxCaption"></p>
+        <button class="btn-outline" id="photoLightboxClose">
+          <span>Close</span>
+          <span style="font-size:14px;">×</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -------------- BOOT SEQUENCE --------------
+
+    const bootScreen = document.getElementById("bootScreen");
+    const desktop = document.getElementById("desktop");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const bootLogsContainer = document.getElementById("bootLogs");
+
+    const bootLogs = [
+      "Loading: tiny memories only the two of you understand…",
+      "Checking: smile-backup status… ✓ intact",
+      "Syncing: late-night calls with soft mornings…",
+      "Optimizing: overthinking → honest talking…",
+      "Final step: handing control of this OS to her."
+    ];
+
+    function renderBootLogs() {
+      bootLogs.forEach((line, index) => {
+        const div = document.createElement("div");
+        div.className = "boot-log-line";
+        div.style.animationDelay = `${0.4 + index * 0.3}s`;
+        div.innerHTML =
+          '<span class="label">LOG</span>' +
+          '<span>' +
+          line +
+          "</span>";
+        bootLogsContainer.appendChild(div);
+      });
+    }
+
+    renderBootLogs();
+
+    function completeBoot() {
+      bootScreen.classList.add("hidden");
+      desktop.classList.add("visible");
+    }
+
+    let isBooted = false;
+
+    unlockBtn.addEventListener("click", () => {
+      if (isBooted) return;
+      isBooted = true;
+      setTimeout(completeBoot, 400);
+    });
+
+    // Allow Enter key to trigger unlock
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !isBooted) {
+        isBooted = true;
+        setTimeout(completeBoot, 300);
+      }
+    });
+
+    // -------------- APP WINDOW MANAGEMENT --------------
+
+    const windowsLayer = document.getElementById("windowsLayer");
+    const appIcons = document.querySelectorAll(".app-icon");
+    const dockIcons = document.querySelectorAll(".dock-icon");
+
+    let activeAppId = null;
+
+    function getWindowIdForApp(appId) {
+      return `window-${appId}`;
+    }
+
+    function openApp(appId) {
+      const windowId = getWindowIdForApp(appId);
+      const targetWindow = document.getElementById(windowId);
+      if (!targetWindow) return;
+
+      // Close any open window first
+      document.querySelectorAll(".window").forEach((w) => {
+        if (w.id !== windowId) {
+          w.classList.remove("visible", "active");
+          setTimeout(() => {
+            if (!w.classList.contains("visible")) {
+              w.style.display = "none";
+            }
+          }, 220);
+        }
+      });
+
+      // Activate icons in dock & desktop
+      appIcons.forEach((icon) => {
+        icon.classList.toggle(
+          "active",
+          icon.dataset.appTarget === appId
+        );
+      });
+      dockIcons.forEach((icon) => {
+        icon.classList.toggle(
+          "active",
+          icon.dataset.appTarget === appId
+        );
+      });
+
+      targetWindow.style.display = "flex";
+      requestAnimationFrame(() => {
+        targetWindow.classList.add("active");
+        // Slight delay for a soft scale-in
+        requestAnimationFrame(() => {
+          targetWindow.classList.add("visible");
+        });
+      });
+
+      activeAppId = appId;
+
+      // App-specific entry animations
+      if (appId === "messages") {
+        animateChatBubbles();
+      }
+    }
+
+    function closeApp(appId) {
+      const windowId = getWindowIdForApp(appId);
+      const targetWindow = document.getElementById(windowId);
+      if (!targetWindow) return;
+
+      targetWindow.classList.remove("visible");
+      appIcons.forEach((icon) => {
+        if (icon.dataset.appTarget === appId) {
+          icon.classList.remove("active");
+        }
+      });
+      dockIcons.forEach((icon) => {
+        if (icon.dataset.appTarget === appId) {
+          icon.classList.remove("active");
+        }
+      });
+      setTimeout(() => {
+        targetWindow.classList.remove("active");
+        targetWindow.style.display = "none";
+      }, 200);
+
+      if (activeAppId === appId) {
+        activeAppId = null;
+      }
+    }
+
+    appIcons.forEach((icon) => {
+      icon.addEventListener("click", () => {
+        const appId = icon.dataset.appTarget;
+        if (activeAppId === appId) {
+          closeApp(appId);
+        } else {
+          openApp(appId);
+        }
+      });
+    });
+
+    dockIcons.forEach((icon) => {
+      icon.addEventListener("click", () => {
+        const appId = icon.dataset.appTarget;
+        if (activeAppId === appId) {
+          closeApp(appId);
+        } else {
+          openApp(appId);
+        }
+      });
+    });
+
+    // Close buttons
+    document
+      .querySelectorAll(".btn-close-window")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const appId = btn.dataset.windowClose;
+          closeApp(appId);
+        });
+      });
+
+    // -------------- MESSAGES ANIMATIONS --------------
+
+    const chatBubbles = document.querySelectorAll(
+      "#chatBubbles .chat-bubble"
+    );
+
+    function animateChatBubbles() {
+      chatBubbles.forEach((bubble) => {
+        bubble.classList.remove("visible");
+      });
+      chatBubbles.forEach((bubble) => {
+        const delay = parseFloat(bubble.dataset.delay || "0") * 120;
+        setTimeout(() => {
+          bubble.classList.add("visible");
+        }, 90 + delay);
+      });
+    }
+
+    // -------------- PHOTOS LIGHTBOX --------------
+
+    const photoCards = document.querySelectorAll(".photo-card");
+    const photoLightbox = document.getElementById("photoLightbox");
+    const photoLightboxImage = document.getElementById(
+      "photoLightboxImage"
+    );
+    const photoLightboxCaption = document.getElementById(
+      "photoLightboxCaption"
+    );
+    const photoLightboxClose = document.getElementById(
+      "photoLightboxClose"
+    );
+
+    function openPhotoLightbox(src, caption) {
+      photoLightboxImage.style.backgroundImage = `url('${src}')`;
+      photoLightboxCaption.textContent = caption;
+      photoLightbox.classList.add("visible");
+    }
+
+    function closePhotoLightbox() {
+      photoLightbox.classList.remove("visible");
+    }
+
+    photoCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const src = card.dataset.photo;
+        const caption = card.dataset.caption || "";
+        openPhotoLightbox(src, caption);
+      });
+    });
+
+    photoLightboxClose.addEventListener("click", closePhotoLightbox);
+
+    photoLightbox.addEventListener("click", (e) => {
+      if (e.target === photoLightbox) {
+        closePhotoLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closePhotoLightbox();
+      }
+    });
+
+    // -------------- CALENDAR INTERACTIONS --------------
+
+    const calendarEvents = document.querySelectorAll(
+      "#calendarEvents .calendar-event"
+    );
+
+    calendarEvents.forEach((event) => {
+      event.addEventListener("click", () => {
+        const isActive = event.classList.contains("active");
+        calendarEvents.forEach((e) => e.classList.remove("active"));
+        if (!isActive) {
+          event.classList.add("active");
+        }
+      });
+    });
+
+    // -------------- PLAYER INTERACTIONS --------------
+
+    const playerMainTitle = document.getElementById("playerMainTitle");
+    const playerMainSub = document.getElementById("playerMainSub");
+    const playerPlaylist = document.getElementById("playerPlaylist");
+    const playerPlayPause = document.getElementById("playerPlayPause");
+    const playerProgressInner = document.querySelector(
+      ".player-progress-inner"
+    );
+
+    let isPlaying = true;
+
+    function setTrackFromRow(row) {
+      const title = row.dataset.title || "";
+      const desc = row.dataset.desc || "";
+      playerMainTitle.textContent = title;
+      playerMainSub.textContent = desc;
+
+      document
+        .querySelectorAll(".track-row")
+        .forEach((r) => r.classList.remove("active"));
+      row.classList.add("active");
+    }
+
+    playerPlaylist
+      .querySelectorAll(".track-row")
+      .forEach((row) => {
+        row.addEventListener("click", () => {
+          setTrackFromRow(row);
+        });
+      });
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        playerPlayPause.textContent = "⏯";
+        playerProgressInner.style.animationPlayState = "running";
+      } else {
+        playerPlayPause.textContent = "▶";
+        playerProgressInner.style.animationPlayState = "paused";
+      }
+    }
+
+    playerPlayPause.addEventListener("click", togglePlayPause);
+
+    // -------------- NOTES / SLEEP OS --------------
+
+    const sleepOsBtn = document.getElementById("sleepOsBtn");
+
+    sleepOsBtn.addEventListener("click", () => {
+      // Gently dim everything and return focus to desktop
+      document.body.classList.add("sleeping");
+      // Close all windows
+      document.querySelectorAll(".window").forEach((w) => {
+        w.classList.remove("visible", "active");
+        w.style.display = "none";
+      });
+      appIcons.forEach((i) => i.classList.remove("active"));
+      dockIcons.forEach((i) => i.classList.remove("active"));
+      activeAppId = null;
+
+      // Soft fade effect
+      const dimOverlay = document.createElement("div");
+      dimOverlay.style.position = "fixed";
+      dimOverlay.style.inset = "0";
+      dimOverlay.style.background =
+        "radial-gradient(circle at top, rgba(0,0,0,0.4), rgba(0,0,0,0.9))";
+      dimOverlay.style.opacity = "0";
+      dimOverlay.style.pointerEvents = "none";
+      dimOverlay.style.transition = "opacity 0.6s ease";
+      dimOverlay.style.zIndex = "20";
+      document.body.appendChild(dimOverlay);
+      requestAnimationFrame(() => {
+        dimOverlay.style.opacity = "1";
+      });
+
+      setTimeout(() => {
+        dimOverlay.style.opacity = "0";
+        setTimeout(() => {
+          document.body.removeChild(dimOverlay);
+          document.body.classList.remove("sleeping");
+        }, 500);
+      }, 900);
+    });
+
+    // -------------- INTERSECTION OBSERVER FOR WINDOWS --------------
+
+    // Subtle "float in" when any window first appears in viewport
+    const windowObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      {
+        threshold: 0.3
+      }
+    );
+
+    document.querySelectorAll(".window").forEach((w) => {
+      windowObserver.observe(w);
+    });
+
+    // -------------- RESIZE HANDLING FOR MOBILE --------------
+
+    // Avoid layout breaking when mobile keyboard appears by slightly adjusting height
+    function fixViewportHeight() {
+      const vh = window.innerHeight * 0.01;
+      document.documentElement.style.setProperty("--vh", `${vh}px`);
+    }
+
+    window.addEventListener("resize", fixViewportHeight);
+    fixViewportHeight();
+  </script>
+</body>
+</html>
